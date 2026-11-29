@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CINEMA</title>
+  <style>
+    body {
+      margin: 0;
+      background: #090909;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #111;
+      padding: 25px;
+      text-align: center;
+      border-bottom: 2px solid red;
+    }
+
+    h1 {
+      color: red;
+      letter-spacing: 6px;
+    }
+
+    main {
+      padding: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      background: #222;
+      color: white;
+      border: 1px solid #555;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+
+    .categories {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    button {
+      background: #222;
+      color: white;
+      border: 1px solid #555;
+      padding: 10px 16px;
+      border-radius: 20px;
+    }
+
+    button.active {
+      background: red;
+    }
+
+    .movies {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 15px;
+    }
+
+    .movie {
+      background: #181818;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .poster {
+      height: 180px;
+      background: linear-gradient(135deg, #600000, #111);
+      display: grid;
+      place-items: center;
+      font-size: 50px;
+      color: red;
+    }
+
+    .info {
+      padding: 12px;
+    }
+
+    .info p {
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .watch {
+      display: block;
+      padding: 10px;
+      background: red;
+      color: white;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>CINEMA</h1>
+    <p>Your personal movie library</p>
+  </header>
+
+  <main>
+    <input id="search" placeholder="Search movies...">
+
+    <div class="categories">
+      <button class="active" data-category="All">All</button>
+      <button data-category="Comedy">Comedy</button>
+      <button data-category="Horror">Horror</button>
+      <button data-category="Action">Action</button>
+      <button data-category="Drama">Drama</button>
+    </div>
+
+    <h2 id="heading">All Movies</h2>
+    <div class="movies" id="movies"></div>
+  </main>
+
+  <script>
+    const movieList = [
+      { title: "White Chicks", year: 2004, category: "Comedy" },
+      { title: "Norbit", year: 2007, category: "Comedy" },
+      { title: "Forrest Gump", year: 1994, category: "Drama" },
+      { title: "All Quiet on the Western Front", year: 1979, category: "Drama" }
+    ];
+
+    let selectedCategory = "All";
+
+    const movieContainer = document.getElementById("movies");
+    const search = document.getElementById("search");
+
+    function renderMovies() {
+      movieContainer.innerHTML = "";
+
+      const filtered = movieList.filter(movie => {
+        const categoryMatch =
+          selectedCategory === "All" ||
+          movie.category === selectedCategory;
+
+        const searchMatch =
+          movie.title.toLowerCase().includes(search.value.toLowerCase());
+
+        return categoryMatch && searchMatch;
+      });
+
+      filtered.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "movie";
+
+        card.innerHTML = `
+          <div class="poster">${movie.title[0]}</div>
+          <div class="info">
+            <h3>${movie.title}</h3>
+            <p>${movie.year} · ${movie.category}</p>
+            <a class="watch" href="#" onclick="return false">
+              Free link not verified
+            </a>
+          </div>
+        `;
+
+        movieContainer.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".categories button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".categories button")
+          .forEach(b => b.classList.remove("active"));
+
+        button.classList.add("active");
+        selectedCategory = button.dataset.category;
+
+        document.getElementById("heading").textContent =
+          selectedCategory === "All" ? "All Movies" : selectedCategory;
+
+        renderMovies();
+      });
+    });
+
+    search.addEventListener("input", renderMovies);
+
+    renderMovies();
+  </script>
+</body>
+</html>
